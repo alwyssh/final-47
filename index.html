@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nós 47</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI',sans-serif; }
+body { background: linear-gradient(212.14deg,#1e4572,#589EFF, #1e4572); color:#fff; min-height:100vh; display:flex; flex-direction:column; align-items:center; }
+
+/* ===== CAPA ===== */
+#capa { position:fixed; inset:0; background: linear-gradient(212.14deg,#1e4572,#589EFF); display:flex; flex-direction:column; align-items:center; justify-content:center; z-index:999; padding:20px; text-align:center; }
+#capa h1{ font-size:2.2rem; margin-bottom:20px;}
+#capa input{ padding:14px; width:100%; max-width:300px; border-radius:12px; border:none; font-size:1rem; text-align:center; margin-bottom:15px;}
+#capa button{ padding:16px 40px; border-radius:12px; border:none; font-size:1.2rem; font-weight:bold; background:#fff; color:#1e4572; cursor:pointer; margin-top:10px; display:inline-block;}
+#mensagem{ margin-top:15px; font-size:1rem; opacity:0.9; }
+
+/* ===== QUIZ ===== */
+#quiz{ display:none; width:100%; flex-direction:column; align-items:center;}
+h1.quizPergunta{ text-align:center; margin:25px 0; font-size:1.8rem;}
+.box{ background: rgba(255,255,255,0.15); backdrop-filter:blur(6px); border-radius:20px; padding:20px; width:90vw; max-width:500px; margin:0 auto; box-shadow:0 10px 30px rgba(0,0,0,0.3); position:relative; display:flex; flex-direction:column; justify-content:flex-start; min-height:400px; aspect-ratio:auto;}
+.opcoes{ display:grid; grid-template-columns:1fr; gap:14px; margin-top:20px; position:relative;}
+#quiz .opcoes.combinacao{ grid-template-columns:1fr 1fr;}
+.opcao{ position:relative; border-radius:16px; cursor:pointer; border:3px solid transparent; transition: transform 0.15s ease, box-shadow 0.3s ease; max-width:420px; margin:0 auto; background: rgba(0,0,0,0.2); padding:14px; text-align:center; font-size:1.3rem; font-weight:bold;}
+.opcao img{ width:100%; aspect-ratio:3/4; object-fit:cover; border-radius:12px;}
+.opcao.selecionada{ border-color:#fff; box-shadow:0 0 12px rgba(255,255,255,0.6);}
+.opcao.errada::after{ content:"❌"; position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:4.5rem; background:rgba(0,0,0,0.55);}
+button{ margin:20px auto 0; padding:12px 30px; border-radius:18px; border:none; font-size:1rem; font-weight:bold; cursor:pointer; background:#fff; color:#1e4572; display:none;}
+#continuarBtn{ display:none; margin-top:15px;}
+.erro{ text-align:center; margin-top:16px; font-size:1.4rem; font-weight:bold;}
+#resposta{ text-align:center; margin-top:15px; font-size:1.6rem; font-weight:bold;}
+
+/* ===== CONTEÚDO ===== */
+#conteudo{ display:none;}
+header{text-align:center; padding:40px 20px;}
+.amor47{ width:100%; max-width:347px; border-radius:16px; display:block; margin:20px auto;}
+.section{ background: rgba(255,255,255,0.15); margin:30px auto; width:90%; max-width:800px; padding:30px; border-radius:20px; backdrop-filter:blur(6px); text-align:center;}
+.section h2{ margin-bottom:15px; font-size:2rem;}
+.section p{ font-size:1.1rem; line-height:1.6; margin-bottom:10px;}
+footer{text-align:center; padding:30px; font-size:0.9rem; opacity:0.8;}
+
+/* ===== ANIMAÇÃO ===== */
+@keyframes shake{0%{transform:translateX(0);}20%{transform:translateX(-8px);}40%{transform:translateX(8px);}60%{transform:translateX(-6px);}80%{transform:translateX(6px);}100%{transform:translateX(0);}}
+.shake{ animation:shake 0.5s; border:2px solid #ff4d4d !important;}
+@keyframes piscar{0%,100%{opacity:1;}50%{opacity:0.5;}}
+.piscar{ animation:piscar 0.5s ease-in-out 2; }
+
+/* ===== CARROSSEL ===== */
+.carousel{ position:relative; width:90%; max-width:800px; margin:30px auto; overflow:hidden; border-radius:20px; box-shadow:0 10px 30px rgba(0,0,0,0.3);}
+.carousel-track{ display:flex; transition:transform 0.6s ease;}
+.carousel-track img{ width:100%; flex-shrink:0; height:400px; object-fit:cover;}
+
+.carousel-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 50px;
+  height: 50px;
+  background: transparent; 
+  color: #fff; 
+  border: none;
+  font-size: 2rem;
+  font-weight: bold;
+  border-radius: 50%;
+  cursor: pointer;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: none; 
+}
+
+.carousel-btn.prev { left: 10px; }
+.carousel-btn.next { right: 10px; }
+
+#btnMusica{
+  display: inline-block; /* 👈 ESSENCIAL */
+  padding: 14px 28px;
+  border-radius: 18px;
+  border: none;
+  font-size: 1.1rem;
+  font-weight: bold;
+  cursor: pointer;
+  background: #fff;
+  color: #1e4572;
+  transition: transform 0.2s ease;
+}
+
+#btnMusica:hover{
+  transform: scale(1.05);
+}
+
+}
+.section h2 {
+  margin-top: 10px;
+}
+#tempoSaudade{
+  margin-top: 15px;
+  font-size: 1.6rem;
+  font-weight: bold;
+  letter-spacing: 1px;
+}
+#tempoParado{
+  position: fixed;
+  inset: 0;
+  background: rgba(30,69,114,0.85);
+  backdrop-filter: blur(6px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 1.8rem;
+  font-weight: bold;
+  z-index: 9999;
+  padding: 30px;
+}
+#tempoParado{
+  cursor: pointer;
+  position: fixed;
+}
+
+#tempoParado::after{
+  content: "Toque para voltar";
+  position: absolute;
+  bottom: 40px; /* controla o quão embaixo fica */
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.9rem;
+  opacity: 0.5;
+}
+}
+</style>
+</head>
+<body>
+
+<!-- CAPA -->
+<div id="capa">
+  <h1>Quem está tentando entrar? </h1>
+  <input type="text" id="nome" placeholder="Digite seu nome" onkeyup="if(event.key==='Enter'){verificarNome()}">
+  <button onclick="verificarNome()">Entrar</button>
+  <div id="mensagem"></div>
+</div>
+
+<!-- QUIZ -->
+<div id="quiz">
+  <h1 class="quizPergunta" id="pergunta"></h1>
+  <div class="box" id="box">
+    <div class="opcoes" id="opcoes"></div>
+    <div id="resposta"></div>
+    <button id="enviarBtn" onclick="verificarQuiz()" style="display:block;">Enviar</button>
+    <div class="erro" id="erro"></div>
+  </div>
+  <button id="continuarBtn" onclick="continuarParaFotos()">Continuar</button>
+</div>
+
+<!-- CONTEÚDO -->
+<div id="conteudo">
+  <header>
+    <img src="nosdois47.jpeg" class="amor47">
+  </header>
+<div id="tempoParado" onclick="fecharTempo()">Igualmente à música, tudo para sem você.</div>
+
+  <!-- CARROSSEL -->
+  <div class="carousel">
+    <div class="carousel-track" id="carouselTrack">
+      <img src="praia47.jpeg">
+      <img src="mar47.jpeg">
+      <img src="azul47.jpeg">
+      <img src="quarenta47.jpeg">
+      <img src="luv47.jpeg">
+    </div>
+<!-- BOTÃO DA MÚSICA -->
+<div class="section">
+  <button id="btnMusica" onclick="toggleMusica()">
+    ⏸️ Pausar música
+  </button>
+</div>
+
+    <button class="carousel-btn prev" onclick="prevSlide()">&#10094;</button>
+    <button class="carousel-btn next" onclick="nextSlide()">&#10095;</button>
+  </div>
+
+  <!-- SEÇÕES -->
+<div class="section">
+  <p id="digitando"></p>
+  <h2>🌞</h2>
+  <p>
+    Sei que você é o amor da minha vida e faço questão de dizer isso sempre.
+    Sou extremamente grata por ter você na minha vida.
+    Torço por você e te desejo tudo de melhor, meu bem.
+    Tenho um orgulho enorme de quem você é.
+    Não dou pra você nem 1% do que merece, mas pode ter certeza de que eu vou te dar.
+    (O que você merece também, mas isso a gente vê depois rs).
+    Eu te amo pra caramba, meu amor.
+    Tamo junto, parceira.
+    Cê é o meu bagulho ❤️
+  </p>
+</div>
+
+  <div class="section">
+    <h2>DATAS</h2>
+    <p>13/14 de setembro - Início de tudo. Bendita festa.</p>
+    <p>17 de setembro - Falei que te amava. Já tava louca por você e cê nem sabia. (Sabia sim)</p>
+    <p>20 de setembro - Fui pro cu de araruama pra te ver. Ainda bem que fui, saí de lá mais apaixonada ainda.</p>
+    <p>22 de novembro - Mais de dois meses sem te ver e eu já tava alucinando. Felizmente brotei no cu de Praia Seca dessa vez.</p>
+    <p>19 de dezembro - Te vi por uns 30 minutos e fiquei extremamente feliz. Tava morrendo de saudades do amor da minha vida.</p>
+  </div>
+
+  <div class="section">
+    <h2>❤️</h2>
+    <p>A saudade nos mata todos os dias, mas é notório que aguentamos ela porque nos amamos. Você é o amor da minha vida. É tudo por você! 👋</p>
+<div class="section" id="contadorSaudade">
+  <h2>💭</h2>
+  <p>Estou com saudades de você há</p>
+  <div id="tempoSaudade">calculando...</div>
+</div>
+  </div>
+
+  <footer>47 sempre, minha gata!</footer>
+</div>
+
+<!-- ÁUDIO -->
+<audio id="musicaQuiz" src="nosdois.mp3" preload="auto"></audio>
+
+<script>
+// ===== RECONHECIMENTO DE NOME =====
+function verificarNome() {
+  const nomeInput = document.getElementById('nome');
+  const nome = nomeInput.value.trim();
+  const msg = document.getElementById('mensagem');
+  const botao = document.querySelector('#capa button');
+  const nomeLower = nome.toLowerCase();
+
+  if(nomeLower==="fabya reis rangel"){
+    msg.innerHTML="✅ ACESSO LIBERADO";
+    setTimeout(()=>{ document.getElementById('capa').style.display="none"; document.getElementById('quiz').style.display="flex"; carregarPergunta(); },1200);
+  } else if(nomeLower==="fabya"){
+    msg.innerHTML="Você só tem o primeiro nome? Responde direito, garota 🙄";
+    efeitoErro(nomeInput,botao);
+  } else if(nomeLower==="fabya reis" || nomeLower==="fabya rangel"){
+    msg.innerHTML="Tá de marola né fea? Põe completo isso aí.";
+    efeitoErro(nomeInput,botao);
+  } else{
+    msg.innerHTML="❌ ACESSO NEGADO";
+    efeitoErro(nomeInput,botao);
+  }
+}
+
+function efeitoErro(input, botao){
+  input.classList.remove("shake");
+  void input.offsetWidth;
+  input.classList.add("shake");
+
+  botao.classList.remove("piscar");
+  void botao.offsetWidth;
+  botao.classList.add("piscar");
+
+  setTimeout(()=>{ input.classList.remove("shake"); botao.classList.remove("piscar"); },1000);
+}
+
+// ===== QUIZ =====
+const perguntas=[
+  {texto:"Qual foi a primeira música que você cantou durante nossas conversas?", opcoes:[{img:"eujuro47.jpeg",correta:false},{img:"essenciadapaixao47.jpeg",correta:true},{img:"umadose2.jpeg",correta:false}]},
+  {texto:"Qual nosso número?", tipo:"combinacao", opcoes:[{texto:"6"},{texto:"67"},{texto:"22"},{texto:"3"},{texto:"4"},{texto:"56"},{texto:"15"},{texto:"7"},{texto:"8"},{texto:"99"}]},
+  {texto:"Quem ama mais?", opcoes:[{texto:"Larah",correta:true},{texto:"Fabya",correta:false,foge:true}]}
+];
+let atual=0; let selecionada=null; let selecionadas=[];
+function carregarPergunta(){
+  const box=document.getElementById("box");
+  document.getElementById("pergunta").innerText=perguntas[atual].texto;
+  const opcoesDiv=document.getElementById("opcoes");
+  opcoesDiv.innerHTML="";
+  document.getElementById("erro").innerHTML="";
+  document.getElementById("resposta").innerText="";
+  selecionada=null; selecionadas=[];
+  if(atual===1){ box.style.aspectRatio="1 / 1"; box.style.minHeight="600px"; opcoesDiv.classList.add("combinacao"); }
+  else if(atual===2){ box.style.aspectRatio="1 / 1"; box.style.minHeight="0"; opcoesDiv.classList.remove("combinacao"); }
+  else{ box.style.aspectRatio="auto"; box.style.minHeight="400px"; opcoesDiv.classList.remove("combinacao"); }
+
+  perguntas[atual].opcoes.forEach(op=>{
+    const div=document.createElement("div");
+    div.className="opcao";
+    if(op.img){
+      const img=document.createElement("img"); img.src=op.img; div.appendChild(img);
+      div.dataset.correta=op.correta; div.onclick=()=>selecionar(div);
+    } else{
+      div.innerText=op.texto;
+      if(op.foge){ div.onmouseover=()=>fugir(div); div.onclick=()=>fugir(div); div.dataset.correta=false; }
+      else if(perguntas[atual].tipo==="combinacao"){ div.onclick=()=>toggleNumero(div); }
+      else{ div.dataset.correta=op.correta; div.onclick=()=>selecionar(div);}
+    }
+    opcoesDiv.appendChild(div);
+  });
+
+  document.getElementById("enviarBtn").style.display="block";
+  document.getElementById("continuarBtn").style.display="none";
+}
+
+function selecionar(el){ document.querySelectorAll(".opcao").forEach(o=>o.classList.remove("selecionada")); el.classList.add("selecionada"); selecionada=el; }
+function toggleNumero(el){ const valor=el.innerText; if(el.classList.contains("selecionada")){ el.classList.remove("selecionada"); selecionadas=selecionadas.filter(v=>v!==valor); } else{ if(selecionadas.length===2) return; el.classList.add("selecionada"); selecionadas.push(valor); } document.getElementById("resposta").innerText=selecionadas.length ? "Resposta: "+selecionadas.join("") : ""; }
+function fugir(el){ const limiteX=120; const limiteY=80; const x=Math.random()*limiteX*2-limiteX; const y=Math.random()*limiteY*2-limiteY; el.style.transform=`translate(${x}px,${y}px)`; }
+
+function verificarQuiz(){
+  const erro=document.getElementById("erro");
+  if(perguntas[atual].tipo==="combinacao"){
+   if(selecionadas.length<2){ erro.innerHTML="Não tô entendendo legal, sua boba"; return; }
+    const resultado=selecionadas.join("");
+    if(resultado==="47"){ erro.innerHTML="✅"; setTimeout(()=>{ atual++; carregarPergunta(); },1500); } else{ erro.innerHTML="Vai levar um pescoção, valeu?"; }
+    return;
+  }
+  if(!selecionada){ erro.innerHTML="Escolha uma opção, bobona"; return; }
+  if(selecionada.dataset.correta==="true"){
+    if(atual===2){ 
+      erro.innerHTML="Até que enfim admitiu, bobona 😱."; 
+      document.getElementById("enviarBtn").style.display="none"; 
+      document.getElementById("continuarBtn").style.display="block"; 
+    }
+    else{ erro.innerHTML="✅ Acertou, manezuda!"; setTimeout(()=>{ atual++; carregarPergunta(); },1500); }
+  } else{ selecionada.classList.add("errada"); erro.innerHTML="❌ Tá esquecendo da gente, feinha?"; }
+}
+
+function continuarParaFotos(){
+  document.getElementById('quiz').style.display="none";
+  document.getElementById('conteudo').style.display="block";
+
+  // Tocar música ao mostrar carrossel
+  const musica = document.getElementById('musicaQuiz');
+  musica.loop = true; // toca em loop
+  musica.play();
+}
+
+// CARROSSEL
+let index=0;
+const track=document.getElementById('carouselTrack');
+const slides=track.children;
+function showSlide(i){ index=(i+slides.length)%slides.length; track.style.transform=`translateX(-${index*100}%)`; }
+function nextSlide(){ showSlide(index+1); }
+function prevSlide(){ showSlide(index-1); }
+setInterval(() => { showSlide(index + 1); }, 10000);
+
+function toggleMusica(){
+  const musica = document.getElementById('musicaQuiz');
+  const botao = document.getElementById('btnMusica');
+
+  if(musica.paused){
+    musica.play();
+    botao.innerText = "⏸️ Pausar música";
+  } else {
+    musica.pause();
+    botao.innerText = "▶️ Tocar música";
+  }
+}
+
+const hora = new Date().getHours();
+if(hora >= 0 && hora <= 1){
+  const madrugada = document.createElement("div");
+  madrugada.className = "section";
+  madrugada.innerHTML = "<p>É sempre você.</p>";
+  document.getElementById("conteudo").appendChild(madrugada);
+}
+
+function atualizarSaudade(){
+  const inicio = new Date(2025, 11, 19, 22, 24, 0); // 19/12/2025 às 22:24
+  const agora = new Date();
+
+  let diff = Math.floor((agora - inicio) / 1000);
+
+  const dias = Math.floor(diff / (60 * 60 * 24));
+  diff %= (60 * 60 * 24);
+
+  const horas = Math.floor(diff / (60 * 60));
+  diff %= (60 * 60);
+
+  const minutos = Math.floor(diff / 60);
+  const segundos = diff % 60;
+
+  document.getElementById("tempoSaudade").innerHTML =
+    `${dias} dias, ${horas}h ${minutos}m ${segundos}s`;
+}
+
+setInterval(atualizarSaudade, 1000);
+atualizarSaudade();
+
+let intervaloSaudade = null;
+let carrosselAtivo = true;
+
+// INICIA contador corretamente
+intervaloSaudade = setInterval(atualizarSaudade, 1000);
+
+function toggleMusica(){
+  const musica = document.getElementById('musicaQuiz');
+  const botao = document.getElementById('btnMusica');
+  const overlay = document.getElementById('tempoParado');
+
+  if(musica.paused){
+    musica.play();
+    botao.innerText = "⏸️ Pausar música";
+    overlay.style.display = "none";
+
+    // retoma contador
+    intervaloSaudade = setInterval(atualizarSaudade, 1000);
+    carrosselAtivo = true;
+
+  } else {
+    musica.pause();
+    botao.innerText = "▶️ Tocar música";
+    overlay.style.display = "flex";
+
+    // congela tudo
+    clearInterval(intervaloSaudade);
+    carrosselAtivo = false;
+  }
+}
+function fecharTempo(){
+  const overlay = document.getElementById('tempoParado');
+  overlay.style.display = "none";
+}
+</script>
+</body>
+</html>
